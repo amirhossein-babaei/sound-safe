@@ -8,6 +8,8 @@ on:
 jobs:
   android:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     timeout-minutes: 90
     env:
       UNITY_USERNAME: ${{ secrets.UNITY_USERNAME }}
@@ -42,3 +44,12 @@ jobs:
           name: SoundSafe-apk
           path: Build/Android/SoundSafe.apk
           if-no-files-found: error
+
+      - name: Put APK on the builds branch
+        run: |
+          mkdir /tmp/out && cp Build/Android/SoundSafe.apk /tmp/out/
+          cd /tmp/out
+          git init -q -b builds
+          git -c user.name="Team Hamdel" -c user.email="amir9500000095@gmail.com" add SoundSafe.apk
+          git -c user.name="Team Hamdel" -c user.email="amir9500000095@gmail.com" commit -qm "APK from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" builds
