@@ -2,6 +2,8 @@ name: Build Sound Safe
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
 
 jobs:
   android:
@@ -26,7 +28,7 @@ jobs:
         run: npm install -g @rage-against-the-pixel/unity-cli@4
 
       - name: Install Unity 6.3 with Android
-        run: unity-cli setup-unity --unity-project . --unity-version 6000.3 --modules android
+        run: unity-cli setup-unity --unity-project none --unity-version 6000.3.31f1 --modules android
 
       - name: Activate free Personal license
         run: unity-cli activate-license --license personal
