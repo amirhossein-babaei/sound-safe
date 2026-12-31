@@ -6,31 +6,36 @@ on:
 jobs:
   android:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      UNITY_USERNAME: ${{ secrets.UNITY_USERNAME }}
+      UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/cache@v4
-        with:
-          path: Library
-          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: Library-Android-
 
       - name: Free disk space
         uses: jlumbroso/free-disk-space@v1.3.1
         with:
           android: false
 
-      - uses: game-ci/unity-builder@v4
-        env:
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+      - uses: actions/setup-node@v4
         with:
-          targetPlatform: Android
-          unityVersion: auto
-          buildMethod: Hamdel.SoundSafe.Editor.BuildScript.BuildAndroid
+          node-version: 24.x
+
+      - name: Install unity-cli
+        run: npm install -g @rage-against-the-pixel/unity-cli@4
+
+      - name: Install Unity 6.3 with Android
+        run: unity-cli setup-unity --unity-project . --unity-version 6000.3 --modules android
+
+      - name: Activate free Personal license
+        run: unity-cli activate-license --license personal
+
+      - name: Build APK
+        run: unity-cli run --unity-project . -quit -batchmode -nographics -executeMethod Hamdel.SoundSafe.Editor.BuildScript.BuildAndroid
 
       - uses: actions/upload-artifact@v4
         with:
           name: SoundSafe-apk
           path: Build/Android/SoundSafe.apk
+          if-no-files-found: error
